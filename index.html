@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title></title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- COVER -->
+  <header class="cover">
+    <h1>LAPORAN UAS KECERDASAN BUATAN</h1>
+    <p>
+      Nama : Wisnu Ikhwansyah Saputra<br>
+      NIM  : 312210305<br>
+      Mata Kuliah : Kecerdasan Buatan<br>
+      Dosen Pengampu : Dr. Muhamad Fatchan, S.Kom., M.Kom.
+    </p>
+  </header>
+
+  <!-- DAFTAR ISI -->
+  <nav class="toc">
+    <h2>Daftar Isi</h2>
+    <ol>
+      <li><a href="#pendahuluan">BAB I Pendahuluan</a></li>
+      <li><a href="#pembahasan">BAB II Pembahasan</a></li>
+      <li><a href="#penutup">BAB III Penutup</a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+    <!-- BAB I -->
+    <section id="pendahuluan">
+      <h2>BAB I<br>PENDAHULUAN</h2>
+
+      <article>
+        <h3>1.1 Latar Belakang</h3>
+        <p>
+            Perkembangan teknologi kecerdasan buatan (Artificial Intelligence) telah memberikan dampak signifikan dalam berbagai bidang, termasuk sektor keuangan dan perbankan. Salah satu penerapan kecerdasan buatan yang banyak digunakan dalam sektor ini adalah sistem prediksi untuk membantu pengambilan keputusan, khususnya dalam proses persetujuan pinjaman (loan approval). Proses penilaian kelayakan pinjaman secara manual cenderung memerlukan waktu yang lama serta berpotensi mengandung subjektivitas, sehingga diperlukan sistem yang mampu memberikan keputusan secara cepat, objektif, dan akurat.
+
+            Dalam dunia perbankan, pemberian pinjaman memiliki risiko yang cukup tinggi, terutama risiko gagal bayar. Oleh karena itu, analisis terhadap data nasabah seperti pendapatan, jumlah pinjaman, status pernikahan, dan atribut lainnya menjadi sangat penting untuk menentukan apakah seorang nasabah layak menerima pinjaman. Dengan memanfaatkan teknik machine learning, data historis pinjaman dapat dianalisis untuk membangun model prediksi yang mampu mengklasifikasikan status pinjaman secara otomatis.
+        </p>
+        <p> Salah satu algoritma machine learning yang dapat digunakan untuk permasalahan klasifikasi adalah Support Vector Machine (SVM). Algoritma ini dikenal memiliki performa yang baik dalam menangani data berdimensi tinggi dan mampu menghasilkan pemisahan kelas yang optimal. Selain itu, permasalahan ketidakseimbangan data (imbalanced data) yang sering terjadi dalam dataset pinjaman juga perlu ditangani agar model tidak bias terhadap kelas mayoritas. Salah satu pendekatan yang dapat digunakan adalah teknik oversampling.
+            
+            Berdasarkan latar belakang tersebut, pada tugas ini dilakukan implementasi metode Support Vector Machine untuk memprediksi status persetujuan pinjaman dengan melalui beberapa tahapan, mulai dari eksplorasi data, preprocessing, pelatihan model, hingga evaluasi performa model. Diharapkan hasil dari penelitian ini dapat memberikan gambaran bagaimana kecerdasan buatan dapat membantu proses pengambilan keputusan dalam sistem peminjaman secara lebih efektif dan efisien.</p>
+      </article>
+
+      <article>
+        <h3>1.2 Rumusan Masalah</h3>
+        <ol>
+            Berdasarkan latar belakang yang telah diuraikan, maka rumusan masalah dalam tugas ini adalah sebagai berikut:
+            <li>proses pengolahan dan eksplorasi data pinjaman (loan dataset) sebelum digunakan dalam pemodelan machine learning?</li>
+            <li> penerapan algoritma Support Vector Machine (SVM) dalam memprediksi status persetujuan pinjaman?</li>
+            <li>Bagaimana pengaruh teknik preprocessing dan oversampling terhadap performa model klasifikasi?</li>
+            <li>hasil evaluasi performa model SVM dalam memprediksi status pinjaman berdasarkan metrik evaluasi yang digunakan?</li>
+        <ol>
+      </article>
+    </section>
+
+    <!-- BAB II -->
+    <section id="pembahasan">
+      <h2>BAB II<br>PEMBAHASAN</h2>
+
+      <article>
+        <h3>2.1 Kodingan Input</h3>
+        <pre><code>
+            # Step 1: Import Libraries
+            import numpy as np
+            import pandas as pd
+            import matplotlib.pyplot as plt
+            import seaborn as sb
+            from sklearn.model_selection import train_test_split
+            from sklearn.preprocessing import LabelEncoder, StandardScaler
+            from sklearn import metrics
+            from sklearn.svm import SVC
+            from imblearn.over_sampling import RandomOverSampler
+            import warnings
+            
+            warnings.filterwarnings('ignore')
+        </code></pre>
+        <p>
+            Step 1 : Kode tersebut adalah tahap awal proyek machine learning. Isinya mengimpor library untuk mengolah data <strong>(NumPy, Pandas)</strong>, membuat visualisasi <strong>(Matplotlib, Seaborn)</strong>, menyiapkan data <strong>(train_test_split, LabelEncoder, StandardScaler)</strong>, membangun model klasifikasi <strong>(SVC)</strong>, mengevaluasi hasil <strong>(metrics)</strong>, serta menangani dataset tidak seimbang <strong>(RandomOverSampler)</strong>. Terakhir, peringatan sistem diabaikan agar output lebih rapi.
+        </p>
+        <pre><code>
+            # Step 2: Load Dataset
+            df = pd.read_csv('/content/loan_data (1).csv')
+            df.head()
+            df.shape
+            df.info()
+            df.describe()
+        </code></pre>
+        <p>
+            Step 2 : bagian ini bertujuan memuat dataset dan melakukan eksplorasi awal agar kita memahami isi, ukuran, dan karakteristik data sebelum masuk ke tahap preprocessing atau modeling.
+        </p>
+        <pre><code>
+            # Step 3: Exploratory Data Analysis (EDA)
+            temp = df['Loan_Status'].value_counts()
+            plt.pie(temp.values, labels=temp.index,
+            autopct='%1.1f%%')
+            plt.show()
+            
+            plt.subplots(figsize=(15, 5))
+            for i, col in enumerate(['Gender', 'Married']):
+                plt.subplot(1, 2, i+1)
+                sb.countplot(data=df, x=col, hue='Loan_Status')
+            plt.tight_layout()
+            plt.show()
+            
+            plt.subplots(figsize=(15, 5))
+            for i, col in enumerate(['ApplicantIncome','LoanAmount']):
+                plt.subplot(1, 2, i+1)
+                sb.distplot(df[col])
+            plt.tight_layout()
+            plt.show()
+            
+            plt.subplots(figsize=(15, 5))
+            for i, col in enumerate(['ApplicantIncome','LoanAmount']):
+                plt.subplot(1, 2, i+1)
+                sb.boxplot(df[col])
+            plt.tight_layout()
+            plt.show()
+            
+            # Remove Outliers
+            df = df[df['ApplicantIncome'] < 25000]
+            df = df[df['LoanAmount'] < 400000]
+            
+            # GroupBy Analysis
+            df.groupby('Gender').mean(numeric_only=True)['LoanAmount']
+            df.groupby(['Married','Gender']).mean(numeric_only=True)['LoanAmount']
+            
+            # Label Encoding Function
+            def encode_labels(data):
+                for col in data.columns:
+                    if data[col].dtype == 'object':
+                        le = LabelEncoder()
+                        data[col] = le.fit_transform(data[col])
+                return data
+            
+            df = encode_labels(df)
+            
+            # Heatmap Correlation
+            sb.heatmap(df.corr() > 0.8, annot=True, cbar=False)
+            plt.show()
+        </code></pre>
+        <p>
+            Step 3 : Exploratory Data Analysis (EDA) ini bertujuan untuk memahami pola dan karakteristik data sebelum membangun model machine learning.
+        </p>
+        <p>
+            tahap EDA ini membantu memvisualisasikan distribusi data, membersihkan outlier, memahami hubungan antar variabel, dan menyiapkan data kategori untuk analisis lebih lanjut.
+        </p>
+        <pre><code>
+            # Step 4: Data Preprocessing
+            features = df.drop('Loan_Status', axis=1)
+            target = df['Loan_Status'].values
+            
+            X_train, X_val, Y_train, Y_val = train_test_split(
+                features, target,test_size=0.2,random_state=10
+                )
+
+            # Oversampling
+            ros =RandomOverSampler(sampling_strategy='minority',random_state=0)
+            X, Y = ros.fit_resample(X_train, Y_train)
+            
+            X_train.shape, X.shape
+            
+            # Standard Scaling
+            scaler = StandardScaler()
+            X = scaler.fit_transform(X)
+            X_val = scaler.transform(X_val)
+        </code></pre>
+        <p>
+            Step 4: Data Preprocessing ini bertujuan menyiapkan data agar siap digunakan dalam pelatihan model machine learning.
+        </p>
+        <p>
+            tahap ini memastikan data bersih, seimbang, dan terstandarisasi, sehingga model dapat belajar dengan lebih efektif dan hasil prediksi lebih akurat.
+        </p>
+        <pre><code>
+            # Step 5: Model Training
+            from sklearn.metrics import roc_auc_score
+            
+            model = SVC(kernel='rbf')
+            model.fit(X, Y)
+            
+            print('Training Accuracy : ',metrics.roc_auc_score(Y, model.predict(X)))
+            print('Validation Accuracy : ',metrics.roc_auc_score(Y_val, model.predict(X_val)))
+            print()
+        </code></pre>
+        <p>
+            Step 5: Model Training ini adalah tahap inti di mana model machine learning dilatih dan dievaluasi.
+        </p>
+        <p>
+            tahap ini melatih model SVM dengan kernel RBF, lalu mengevaluasi performanya menggunakan skor AUC pada data latih dan validasi.
+        </p>
+        <pre><code>
+            # Step 6: Model Evaluation
+            from sklearn.metrics import confusion_matrix
+            
+            training_roc_auc = roc_auc_score(Y,model.predict(X))
+            validation_roc_auc = roc_auc_score(Y_val,model.predict(X_val))
+            
+            print('Training ROC AUC Score:', training_roc_auc)
+            print('Validation ROC AUC Score:',validation_roc_auc)
+            print()
+            
+            cm = confusion_matrix(Y_val, model.predict(X_val))
+            
+            plt.figure(figsize=(6, 6))
+            sb.heatmap(cm, annot=True, fmt='d', cmap='Blues',cbar=False)
+            plt.title('Confusion Matrix')
+            plt.xlabel('Predicted Label')
+            plt.ylabel('True Label')
+            plt.show()
+            
+            from sklearn.metrics import classification_report
+            print(classification_report(Y_val,model.predict(X_val)))
+        </code></pre>
+        <p>
+            Step 6: Model Evaluation ini digunakan untuk menilai performa model setelah dilatih. Pertama, dihitung ROC AUC Score baik pada data latih maupun data validasi. Nilai ini menunjukkan seberapa baik model membedakan antara kelas positif dan negatif; semakin mendekati 1, semakin baik performanya. 
+        </p>
+        <p>
+            tahap ini bertujuan mengukur akurasi model dengan ROC AUC, memvisualisasikan kesalahan prediksi lewat confusion matrix, dan memberikan laporan klasifikasi yang lebih rinci.
+        </p>
+        <h3>2.2 Gambar Output</h3>
+        <figure>
+            <img src="assets/2.png" alt="Diagram" class="small-img">
+        </figure>
+        <p>
+            Gambar diatas adalah diagram pie yang menunjukkan distribusi nilai dari kolom <strong>Loan_Status</strong> dalam dataset. Ini sangat terkait dengan bagian kode di Step 3: Exploratory Data Analysis (EDA). Gambar ini adalah bagian dari proses analisis awal data untuk memahami distribusi kelas sebelum melatih model machine learning
+        </p>
+        <figure>
+            <img src="assets/3.png" alt="grafik" class="small-img">
+        </figure>
+        <p>
+            Grafik ini membantu memahami hubungan antara fitur kategori dan target <strong>(Loan_Status)</strong> sebelum melatih model
+        </p>
+        <figure>
+            <img src="assets/4.png" alt="grafik" class="small-img">
+        </figure>
+        <p>
+            Gambar ini adalah hasil visualisasi distribusi dua variabel numerik dalam dataset: <strong>ApplicantIncome</strong> dan <strong>LoanAmount</strong>. Grafik ini digunakan untuk mengevaluasi bentuk distribusi pendapatan dan jumlah pinjaman, agar kita bisa memutuskan langkah preprocessing yang tepat sebelum modeling. 
+        </p>
+        <figure>
+            <img src="assets/1.png" alt="grafik" class="small-img">
+        </figure>
+        <p>
+            Grafik ini termasuk dari confusion matrix, ini digunakan untuk mengevaluasi kualitas prediksi model klasifikasi, terutama dalam konteks persetujuan pinjaman
+        </p>
+        <figure>
+            <img src="assets/5.png" alt="grafik" class="small-img">
+        </figure>
+        <p>
+            Gambar ini adalah boxplot dari dua variabel numerik <strong>ApplicantIncome dan LoanAmount</strong>. Boxplot ini digunakan untuk mendeteksi outlier dan memahami sebaran data numerik, agar preprocessing dan modeling bisa dilakukan dengan lebih akurat.
+        </p>
+        <figure>
+            <img src="assets/6.png" alt="grafik" class="small-img">
+        </figure>
+        <p>
+            Gambar ini adalah heatmap korelasi antar fitur dalam dataset, berasal dari bagian akhir Step 3. heatmap ini digunakan untuk mengecek hubungan antar fitur numerik, agar kita tahu apakah ada fitur yang redundant sebelum modeling.
+        </p>
+      </article>
+    </section>
+
+    <!-- BAB III -->
+    <section id="penutup">
+      <h2>BAB III<br>PENUTUP</h2>
+
+      <article>
+        <h3>3.1 Kesimpulan</h3>
+        <p>
+            Berdasarkan hasil implementasi dan pengujian yang telah dilakukan, dapat disimpulkan bahwa penerapan metode Support Vector Machine (SVM) mampu digunakan untuk memprediksi status persetujuan pinjaman dengan cukup baik. Proses pengolahan data yang meliputi eksplorasi data, pembersihan data, serta preprocessing seperti encoding dan standardisasi fitur berperan penting dalam meningkatkan kualitas data sebelum dilakukan pelatihan model.
+
+            Penggunaan teknik oversampling pada data latih terbukti membantu dalam mengatasi permasalahan ketidakseimbangan data, sehingga model tidak terlalu bias terhadap kelas mayoritas. Hal ini berdampak pada peningkatan performa model dalam melakukan klasifikasi terhadap data pinjaman. Evaluasi model menggunakan metrik ROC AUC dan confusion matrix menunjukkan bahwa model SVM mampu memberikan hasil prediksi yang cukup akurat baik pada data pelatihan maupun data validasi.
+        </p>
+        <p>
+            Dengan demikian, dapat disimpulkan bahwa algoritma Support Vector Machine dapat dijadikan sebagai salah satu solusi dalam membantu proses pengambilan keputusan pada sistem persetujuan pinjaman. Penerapan kecerdasan buatan dalam bidang ini diharapkan dapat meningkatkan efisiensi, objektivitas, dan akurasi dalam proses penilaian kelayakan pinjaman.
+        </p>
+      </article>
+    </section>
+
+    <!-- DAFTAR PUSTAKA -->
+    <section id="daftar-pustaka">
+      <h2>DAFTAR PUSTAKA</h2>
+      <ul>
+        <li>Martono, A., Padeli, P., Suhaepi, M. I., Santoso, S., & Sunandar, E. (2024). Credit Risk Prediction Model Using Support Vector Machine with Parameter Optimization in Banks. Journal Sensi: Strategic of Education in Information System, 10(2), 124–133.</li>
+        <li>Rajunaidi, R., Yuliansyah, H., Sunardi, S., & Murinto, M. (2025). Predicting Loan Eligibility with Support Vector Machine: A Machine Learning Approach. JURTEKSI (Jurnal Teknologi dan Sistem Informasi), 11(3), 501-508.</li>
+        <li>Bagja, A., Kusrini, K., & Arief, M. R. (2023). Komparasi Algoritma Naïve Bayes dan Support Vector Machine (SVM) untuk Klasifikasi Kelayakan Pemberian Pinjaman. Infotek: Jurnal Informatika dan Teknologi, 6(2), 513–523.</li>
+        <li>Putri, N. H., Fatekurohman, M., & Tirta, I. M. (2021). Credit Risk Analysis Using Support Vector Machines Algorithm. Journal of Physics: Conference Series, 1836(1), 012039.</li>
+        <li>Akbani, R., Kwek, S., & Japkowicz, N. (2004). Applying support vector machines to imbalanced datasets. In Machine Learning: ECML 2004 (Springer)</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>©2026 Wisnu Ikhwansyah Saputra</p>
+  </footer>
+
+</body>
+</html>
